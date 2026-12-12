@@ -4,7 +4,7 @@
 
 An end-to-end retail analytics platform designed to help retailers make smarter, data-driven decisions using historical sales, pricing, and inventory data. The project combines data engineering, exploratory data analysis, machine learning, and interactive visualization to forecast demand, analyze pricing patterns, and generate actionable inventory recommendations.
 
-> 🚧 **Project Status:** In Development
+> 🚧 **Project Status:** Data pipeline, forecasting models and recommendation engine complete · Streamlit dashboard in development
 
 ---
 
@@ -14,11 +14,14 @@ An end-to-end retail analytics platform designed to help retailers make smarter,
 - [Problem Statement](#-problem-statement)
 - [Project Objectives](#-project-objectives)
 - [Key Features](#-key-features)
-- [Proposed Architecture](#️-proposed-architecture)
+- [Scope: Proposal vs. MVP](#-scope-proposal-vs-mvp)
+- [Architecture](#️-architecture)
 - [Technology Stack](#️-technology-stack)
 - [Dataset](#-dataset)
 - [Project Roadmap](#️-project-roadmap)
 - [Expected Outcomes](#-expected-outcomes)
+- [Modelling Approach & Results](#-modelling-approach--results)
+- [Inventory & Promotion Recommendations](#-inventory--promotion-recommendations)
 - [Getting Started](#-getting-started)
 - [Project Structure](#️-project-structure)
 - [Future Enhancements](#-future-enhancements)
@@ -30,11 +33,11 @@ An end-to-end retail analytics platform designed to help retailers make smarter,
 
 Retail businesses must balance product availability, pricing decisions, and customer demand while minimizing excess inventory and missed sales opportunities.
 
-This project aims to build an **AI-powered decision-support platform** that transforms historical retail data into meaningful insights and practical recommendations.
+This project builds an **AI-powered decision-support platform** that transforms historical retail data into meaningful insights and practical recommendations.
 
-The platform will provide an interactive dashboard where users can explore sales trends, understand demand patterns, evaluate pricing behavior, forecast future demand, and identify potential inventory risks.
+The platform provides an interactive dashboard where users can explore sales trends, understand demand patterns, evaluate pricing behavior, forecast future demand, and identify potential inventory risks.
 
-The initial version will focus on historical data and a working machine learning pipeline, with the application developed using Python and Streamlit.
+The current version works on historical data with a complete machine learning pipeline; the dashboard is built with Streamlit.
 
 ## ❗ Problem Statement
 
@@ -108,9 +111,30 @@ The dashboard is planned to include:
 
 ---
 
-## 🏗️ Proposed Architecture
+## 📐 Scope: Proposal vs. MVP
 
-The application will follow a modular data and machine learning workflow.
+The team chose **Scope B ("middle")**. It keeps the proposal's promises that the data can support and replaces the price recommendation engine with promotion and discount rules.
+
+| Proposal item | MVP decision | Status |
+|---|---|---|
+| Historical analytics / KPI dashboard | In scope | ✅ analytics · dashboard in progress (teammate) |
+| Demand forecasting | In scope | ✅ Baselines, Ridge, XGBoost, Prophet, blend |
+| Inventory recommendation engine | In scope | ✅ Settings optimized by backtest, risk flags, order quantities |
+| Pricing recommendation engine | **Replaced by** promotion and discount recommendations | ✅ Model-based "what if" over promotion × discount, profit net of promotion cost |
+| Price forecasting | Dropped | Price follows demand in this data (see caveat) |
+| Price intelligence | Descriptive only | ✅ Promotion uplift, discount effect, elasticity |
+| CSV upload of user data | In scope | ✅ `validate_upload()` ready · UI by teammate |
+| AI-assisted decision support | In scope (rule-based) | ✅ Plain-language explanation for every recommendation |
+| Backend: FastAPI/Flask + PostgreSQL | Dropped | Streamlit + CSV files |
+| Technology-management evaluation & presentation | In scope | ⏳ planned |
+
+**Why price recommendations were dropped:** in this synthetic dataset, price rises *with* demand within each store × product series (estimated elasticity ≈ +1.7). Price is not an independent driver here. An engine trained on it would recommend raising prices without limit.
+
+---
+
+## 🏗️ Architecture
+
+The application follows a modular data and machine learning workflow.
 
 ```text
         Historical Retail Dataset
@@ -144,58 +168,51 @@ The application will follow a modular data and machine learning workflow.
        Business Insights & Decisions
 ```
 
-The architecture may evolve as the project develops and the suitability of the selected dataset becomes clearer.
 
 ## 🛠️ Technology Stack
 
-| Area | Proposed Technologies |
+| Area | Technologies |
 |---|---|
 | Programming Language | Python |
 | Data Manipulation | Pandas, NumPy |
 | Data Visualization | Plotly, Matplotlib, Seaborn |
 | Machine Learning | Scikit-learn, XGBoost |
-| Time-Series Forecasting | Prophet, where suitable |
+| Time-Series Forecasting | Prophet (one model per series, blended with XGBoost) |
 | Dashboard | Streamlit |
 | Development Environment | Jupyter Notebook, VS Code |
 | Version Control | Git, GitHub |
 | Testing | Pytest |
-| Data Storage | CSV initially; database integration if required |
+| Data Storage | CSV files |
 
-The final selection of libraries and tools will depend on implementation requirements and model evaluation results.
 
 ## 📂 Dataset
 
-The project will use a historical retail dataset containing relevant information about sales, prices, demand, and inventory.
-
-The initial dataset candidate is:
+The project uses a historical retail dataset with sales, prices, demand and inventory:
 
 **Retail Store Inventory and Demand Forecasting**
 
 - Source: [Kaggle — Retail Store Inventory and Demand Forecasting](https://www.kaggle.com/dsv/11895299)
 - Data type: Synthetic retail data
-- Potential fields: Date, Store ID, Product ID, inventory level, units sold, price, discount, promotion, competitor pricing, and demand.
+- Size: 76,000 rows · 5 stores × 20 products · daily from 2022-01-01 to 2024-01-30
+- Fields: date, store, product, category, region, inventory level, units sold, units ordered, price, discount, promotion, competitor pricing, weather, season, epidemic flag and demand.
 
-The dataset will be reviewed for its schema, quality, licensing conditions, and suitability before being used in the final pipeline.
-
-**Important:** Because this candidate dataset is synthetic, the project will distinguish model performance on the available data from demonstrated real-world retail performance.
-
-If a different dataset is selected, this section will be updated accordingly.
+**Important:** Because the dataset is synthetic, model performance on this data is not evidence of real-world retail performance.
 
 ## 🗺️ Project Roadmap
 
-The project will be developed incrementally, following an iterative approach.
+The project is developed incrementally, following an iterative approach.
 
-| Phase | Activities | Expected Deliverable |
-|---|---|---|
-| 1. Project Setup | Define scope, create repository, organize the codebase | Project foundation |
-| 2. Data Preparation | Select dataset, validate, clean, and transform data | Reusable data pipeline |
-| 3. Exploratory Analysis | Analyze trends, seasonality, pricing, and inventory | EDA findings and visualizations |
-| 4. Forecasting | Build baseline and candidate demand forecasting models | Forecasting pipeline |
-| 5. Price Intelligence | Analyze price behavior and potential demand sensitivity | Pricing analysis module |
-| 6. Inventory Recommendations | Develop inventory risk indicators and recommendation logic | Recommendation module |
-| 7. Application Development | Integrate analytics and models into Streamlit | Interactive dashboard |
-| 8. Testing & Evaluation | Test functionality and assess model performance | Evaluation results and tested application |
-| 9. Documentation | Document methods, limitations, and findings | Final technical documentation |
+| Phase | Activities | Deliverable | Status |
+|---|---|---|---|
+| 1. Project Setup | Define scope, create repository, organize the codebase | Project foundation | ✅ |
+| 2. Data Preparation | Select dataset, validate, clean, and transform data | Reusable data pipeline | ✅ |
+| 3. Exploratory Analysis | Analyze trends, seasonality, pricing, and inventory | EDA findings and visualizations | ✅ |
+| 4. Forecasting | Build baseline and candidate demand forecasting models | Forecasting pipeline | ✅ |
+| 5. Price Intelligence | Analyze price behavior and potential demand sensitivity | Pricing analysis module | ✅ |
+| 6. Inventory Recommendations | Develop inventory risk indicators and recommendation logic | Recommendation module | ✅ |
+| 7. Application Development | Integrate analytics and models into Streamlit | Interactive dashboard | 🚧 |
+| 8. Testing & Evaluation | Test functionality and assess model performance | Evaluation results and tested application | 🚧 |
+| 9. Documentation | Document methods, limitations, and findings | Final technical documentation | 🚧 |
 
 ## 📊 Expected Outcomes
 
@@ -211,112 +228,140 @@ By the end of the project, the intended deliverables are:
 
 The effectiveness of the forecasting and recommendation components will be assessed using measurable evaluation criteria rather than assumed in advance.
 
-## 🚀 Getting Started
+## 🧪 Modelling Approach & Results
 
-The following instructions will be finalized once the initial implementation is available.
+- **Target:** daily `demand` per store × product. `units_sold` is not used as the target because it is capped by `inventory_level`: it records sales, not true demand.
+- **Leakage rule:** same-day `units_sold`, `units_ordered` and `inventory_level` (and `demand` itself) are **only used as lagged values**. Price, discount, promotion, competitor price, weather, season and epidemic are treated as known on the forecast day. A unit test checks this rule.
+- **Features (36):** calendar features (with cyclical encoding), demand lags (1/7/14/28 days), rolling mean (7/14/28) and std (7), lagged sales, orders and inventory, effective price, and price vs. competitor.
+- **Split:** chronological on unique dates: 70% train (2022-01-29 → 2023-06-24), 15% validation, 15% test (2023-10-13 → 2024-01-30). The first 28 days are dropped because they have no lag history.
+
+**Models:** naive, seasonal naive, 28-day moving average, Ridge regression, XGBoost (pooled across all series, uses lags), **Prophet** (one model per store × product, with promotion, discount, price, competitor price, epidemic and weather as regressors), and a **blend** of Prophet and XGBoost.
+
+**Two-stage evaluation:** all models are first fit on train. Settings are chosen on validation: Prophet with weekly seasonality only (yearly scored worse with < 2 years of history), and a blend weight of 0.7 Prophet / 0.3 XGBoost. All models are then refit on train + validation and scored once on test.
+
+**Test-set results** (`reports/model_metrics.csv`):
+
+| Model | MAE | RMSE | MAPE % | WAPE % |
+|---|---|---|---|---|
+| **Blend (0.7 Prophet + 0.3 XGBoost)** | **3.20** | **4.43** | **4.8** | **3.2** |
+| Prophet | 3.84 | 4.94 | 5.7 | 3.8 |
+| XGBoost | 4.80 | 7.38 | 7.3 | 4.8 |
+| Ridge regression | 25.47 | 32.87 | 37.4 | 25.5 |
+| Moving average (28d) | 33.85 | 42.59 | 53.7 | 33.9 |
+| Naive (lag 1) | 39.84 | 51.61 | 53.2 | 39.9 |
+| Seasonal naive (lag 7) | 42.56 | 54.50 | 58.9 | 42.6 |
+
+The blend is the production model (`models/demand_model.joblib`). It has 33% less error than XGBoost alone and 92% less than the naive baseline.
+
+Prophet does better than XGBoost because each product gets its own promotion, discount and weather response. XGBoost learns one shared response for all 100 series. The two models make largely different errors (correlation 0.16), so blending them helps.
+
+The data is synthetic, so these numbers describe this dataset, not real-world retail accuracy.
+
+## 📦 Inventory & Promotion Recommendations
+
+**Inventory.** Stock is reviewed daily with an order-up-to policy: expected lead-time demand + z × lead-time forecast error, counting stock already in transit. Expected lead-time demand uses **Prophet's forecast for each day until the next delivery**, including planned promotions. Compared with "lead time × 7-day average", this cuts average stock by 87% (217 → 28 units) at a higher fill rate (99.9%). The settings were chosen by **replaying the policy on the test period** and minimizing holding cost plus lost margin (details: [docs/inventory_settings.md](docs/inventory_settings.md)).
+
+| Setting | Recommended default |
+|---|---|
+| Supplier lead time | **3 days** (backed by the data: stock arrives about 3 days after orders) |
+| Service level | **99.9%** Clothing, Furniture, Toys · **99.5%** Electronics · **90%** Groceries (spoilage) |
+| Overstock threshold (days of cover) | Electronics 7 · Clothing 6 · Furniture 8 · Toys 12 · Groceries 7 |
+
+**Promotions and discounts.** For each store × product, the demand model predicts demand for every promotion × discount option. The option with the highest expected profit is recommended, capped by stock on hand and net of a 10% promotion cost. Margins and costs are documented assumptions in `src/business_assumptions.py`.
+
+**Decision support.** Every recommendation comes with a plain-language explanation, for example: *"Stock covers the lead time but is below the target of 623 units. Order 11 units to keep a 99.9% service level."*
+
+## 🚀 Getting Started
 
 ### Prerequisites
 
-- Python 3.10 or a compatible supported version
-- Git
-- pip
-- A code editor such as VS Code
+- Python 3.10
+- Git, pip, and a code editor such as VS Code
 
 ### Installation
-
-Clone the repository:
 
 ```bash
 git clone https://github.com/HimanshuSomvanshi/Retail-Store-Inventory-and-Demand-Forecasting.git
 cd Retail-Store-Inventory-and-Demand-Forecasting
-```
-
-Create and activate a virtual environment.
-
-**Windows:**
-
-```bash
 python -m venv .venv
-.venv\Scripts\activate
-```
-
-**macOS / Linux:**
-
-```bash
-python3 -m venv .venv
-source .venv/bin/activate
-```
-
-Install dependencies after the project's `requirements.txt` has been created:
-
-```bash
+.venv\Scripts\activate          # Windows  (macOS/Linux: source .venv/bin/activate)
 pip install -r requirements.txt
 ```
 
-Once the Streamlit application is implemented, launch it using:
+### Run the pipeline
 
 ```bash
-streamlit run app.py
+python run_pipeline.py            # runs 01_eda -> 02_preprocessing -> 03_modelling (about 5 min)
+python run_pipeline.py --skip-eda # only preprocessing + modelling
+pytest                            # run the unit tests
 ```
 
-*The commands and application entry point may change to match the final repository structure.*
+Outputs:
+- `data/processed/`: cleaned data, `features.csv`, `train/val/test.csv`, `encoding_map.json`
+- `models/demand_model.joblib`: trained blended demand model (Prophet + XGBoost)
+- `reports/`: model metrics, forecasts, inventory settings and backtest, inventory and promotion recommendations
+
+The trained model (`models/demand_model.joblib`) and the reports are included in the repo, so the dashboard works right after cloning. The large generated data splits (`features.csv`, `train/val/test.csv`) are git-ignored; re-create them with `python run_pipeline.py`.
+
+### For the dashboard (Streamlit)
+
+See [docs/streamlit_integration.md](docs/streamlit_integration.md). In short:
+
+```python
+from src.app_api import load_default_data, run_recommendations, validate_upload
+result = run_recommendations(load_default_data(), lead_time_days=3)
+result["inventory"], result["promotions"], result["settings"]
+```
 
 ## 🗂️ Project Structure
 
-The repository is planned to follow a modular structure similar to this:
-
 ```text
-Retail-Store-Inventory-and-Demand-Forecasting/
-│
 ├── data/
-│   ├── raw/
-│   └── processed/
-│
+│   ├── raw/sales_data.csv
+│   └── processed/                    # pipeline outputs
 ├── notebooks/
-│   └── exploratory_data_analysis.ipynb
-│
+│   ├── 01_eda.ipynb                  # exploratory analysis only
+│   ├── 02_preprocessing.ipynb        # cleaning, features, split, encoding
+│   └── 03_modelling.ipynb            # forecasting, inventory backtest, recommendations
 ├── src/
-│   ├── data/
-│   │   ├── ingestion.py
-│   │   └── preprocessing.py
-│   │
-│   ├── features/
-│   │   └── feature_engineering.py
-│   │
-│   ├── models/
-│   │   ├── demand_forecasting.py
-│   │   └── model_evaluation.py
-│   │
-│   ├── pricing/
-│   │   └── price_analysis.py
-│   │
-│   └── recommendations/
-│       └── inventory_recommendations.py
-│
-├── tests/
-├── docs/
-├── app.py
+│   ├── config.py                     # paths, target, split ratios
+│   ├── data/ingestion.py             # load / clean / validate
+│   ├── data/preprocessing.py         # chronological split, encoders
+│   ├── features/feature_engineering.py
+│   ├── models/demand_forecasting.py  # baselines, Ridge, XGBoost
+│   ├── models/prophet_model.py       # one Prophet model per series
+│   ├── models/ensemble.py            # Prophet + XGBoost blend
+│   ├── models/model_evaluation.py    # MAE, RMSE, MAPE, WAPE
+│   ├── business_assumptions.py       # margins, holding costs, lead time
+│   ├── app_api.py                    # entry point for the Streamlit app
+│   ├── pricing/price_analysis.py     # descriptive price intelligence
+│   ├── pricing/promotion_recommendations.py
+│   ├── recommendations/inventory_simulation.py   # settings backtest
+│   ├── recommendations/inventory_recommendations.py
+│   └── recommendations/explanations.py           # plain-language text
+├── tests/test_pipeline.py
+├── models/  reports/  docs/
+├── run_pipeline.py                   # runs the 3 notebooks in order
 ├── requirements.txt
-├── .gitignore
 └── README.md
 ```
 
-This is a proposed structure and will be adjusted as the implementation progresses.
-
 ## 🔮 Future Enhancements
 
-Potential extensions, depending on project scope and available data, include:
+Next steps for the team:
 
-- Automated periodic data ingestion.
-- Integration with a relational database.
-- Model comparison and automated retraining.
-- What-if analysis for pricing and inventory decisions.
-- Additional forecasting models and product-level segmentation.
-- Deployment to a cloud platform.
+- Rolling-origin backtest (several test windows) to confirm accuracy and inventory gains.
+- Hyperparameter tuning for XGBoost.
+- Promotion-calendar input in the dashboard (the inventory gains depend on knowing planned promotions).
+- Order costs and minimum order quantities in the inventory policy.
+- Sensitivity analysis of the business assumptions (margins, holding costs).
+- Faster app response (caching, parallel Prophet fitting).
+
+Longer-term extensions: automated data ingestion, a relational database, automated retraining and cloud deployment.
 
 ## ⚠️ Disclaimer
 
-This project is being developed for academic and learning purposes. Forecasts and recommendations are decision-support outputs, not guaranteed business outcomes. Their reliability depends on data quality, feature availability, modeling assumptions, and evaluation results.
+This project is developed for academic and learning purposes. Forecasts and recommendations are decision-support outputs, not guaranteed business outcomes. Their reliability depends on data quality, feature availability, modeling assumptions, and evaluation results.
 
 ---
 
@@ -325,6 +370,6 @@ This project is being developed for academic and learning purposes. Forecasts an
 **Project:** Retail Store Inventory & Demand Forecasting  
 **Domain:** Retail Analytics, Machine Learning, and Decision Support  
 **Application:** Streamlit Web Dashboard  
-**Status:** In Development
+**Status:** In Development (dashboard in progress)
 
-More details, implementation updates, evaluation results, and screenshots will be added as the project progresses.
+Screenshots of the dashboard will be added once it is complete.

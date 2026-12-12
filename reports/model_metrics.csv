@@ -1,0 +1,16 @@
+model,MAE,RMSE,MAPE_%,WAPE_%,split
+blend (0.7 prophet),3.458,5.104,3.95,3.069,validation
+prophet (weekly),3.949,5.278,4.388,3.505,validation
+prophet (weekly + yearly),4.121,5.485,4.58,3.658,validation
+xgboost,5.847,9.741,7.007,5.19,validation
+ridge,27.548,35.948,34.77,24.449,validation
+moving average (28d),33.377,42.916,44.262,29.622,validation
+naive (lag 1),44.499,57.787,51.812,39.494,validation
+seasonal naive (lag 7),45.895,59.196,55.387,40.733,validation
+blend (0.7 prophet),3.195,4.432,4.752,3.2,test
+prophet,3.84,4.943,5.736,3.845,test
+xgboost,4.802,7.382,7.315,4.809,test
+ridge,25.466,32.868,37.358,25.505,test
+moving average (28d),33.851,42.593,53.673,33.903,test
+naive (lag 1),39.837,51.61,53.243,39.897,test
+seasonal naive (lag 7),42.558,54.499,58.881,42.623,test
